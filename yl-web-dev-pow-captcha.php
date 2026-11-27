@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       YL Captcha
+ * Plugin Name:       YL Web Dev Proof-of-Work Captcha
  * Plugin URI:        https://github.com/InTraniC/yl-captcha
  * Description:       Self-hosted proof-of-work captcha for comments, registration, login and Contact Form 7. No external service, no cookies, no tracking, GDPR-friendly.
  * Version:           1.0.0
@@ -10,7 +10,7 @@
  * Author URI:        https://yl-web.dev
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       yl-captcha
+ * Text Domain:       yl-web-dev-pow-captcha
  */
 
 declare(strict_types=1);
@@ -111,7 +111,7 @@ final class YL_Captcha {
     public function widget(): string {
         return '<div class="yl-captcha" data-endpoint="' . esc_url(rest_url(self::NS . '/challenge')) . '" aria-live="polite">'
              . '<input type="hidden" name="ylc_salt"><input type="hidden" name="ylc_number"><input type="hidden" name="ylc_challenge"><input type="hidden" name="ylc_signature">'
-             . '<span class="yl-captcha__status">' . esc_html__('Checking that you are not a bot …', 'yl-captcha') . '</span></div>';
+             . '<span class="yl-captcha__status">' . esc_html__('Checking that you are not a bot …', 'yl-web-dev-pow-captcha') . '</span></div>';
     }
     public function print_widget(): void { echo wp_kses($this->widget(), ['div' => ['class' => [], 'data-endpoint' => [], 'aria-live' => []], 'input' => ['type' => [], 'name' => []], 'span' => ['class' => []]]); }
 
@@ -119,9 +119,9 @@ final class YL_Captcha {
         wp_enqueue_script('yl-captcha', plugins_url('assets/yl-captcha.js', __FILE__), [], self::VERSION, ['in_footer' => true, 'strategy' => 'defer']);
         wp_enqueue_style('yl-captcha', plugins_url('assets/yl-captcha.css', __FILE__), [], self::VERSION);
         wp_localize_script('yl-captcha', 'ylCaptchaI18n', [
-            'solving' => __('Checking that you are not a bot …', 'yl-captcha'),
-            'ok'      => __('Verified. You can submit the form.', 'yl-captcha'),
-            'error'   => __('Verification failed. Please reload the page.', 'yl-captcha'),
+            'solving' => __('Checking that you are not a bot …', 'yl-web-dev-pow-captcha'),
+            'ok'      => __('Verified. You can submit the form.', 'yl-web-dev-pow-captcha'),
+            'error'   => __('Verification failed. Please reload the page.', 'yl-web-dev-pow-captcha'),
         ]);
     }
 
@@ -129,29 +129,29 @@ final class YL_Captcha {
 
     public function check_comment(array $data): array {
         if (!current_user_can('moderate_comments') && !$this->verify()) {
-            wp_die(esc_html__('Captcha verification failed. Please go back and try again.', 'yl-captcha'), esc_html__('Comment blocked', 'yl-captcha'), ['response' => 403, 'back_link' => true]);
+            wp_die(esc_html__('Captcha verification failed. Please go back and try again.', 'yl-web-dev-pow-captcha'), esc_html__('Comment blocked', 'yl-web-dev-pow-captcha'), ['response' => 403, 'back_link' => true]);
         }
         return $data;
     }
     public function check_register(WP_Error $errors): WP_Error {
-        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'yl-captcha'));
+        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'yl-web-dev-pow-captcha'));
         return $errors;
     }
     public function check_login($user, string $username, string $password) {
         $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash((string) $_SERVER['REQUEST_METHOD'])) : '';
         if ($method !== 'POST' || $username === '') return $user; // only real submissions
         if (defined('XMLRPC_REQUEST') || defined('REST_REQUEST') || (defined('DOING_AJAX') && DOING_AJAX)) return $user;
-        if (!$this->verify()) return new WP_Error('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'yl-captcha'));
+        if (!$this->verify()) return new WP_Error('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'yl-web-dev-pow-captcha'));
         return $user;
     }
     public function check_lostpassword(WP_Error $errors): void {
-        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'yl-captcha'));
+        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'yl-web-dev-pow-captcha'));
     }
 
     /* ---------- Settings ---------- */
 
     public function menu(): void {
-        add_options_page('YL Captcha', 'YL Captcha', 'manage_options', 'yl-captcha', [$this, 'page']);
+        add_options_page('YL Web Dev Proof-of-Work Captcha', 'PoW Captcha', 'manage_options', 'yl-web-dev-pow-captcha', [$this, 'page']);
     }
     public function settings(): void {
         register_setting('yl_captcha', self::OPTION, ['sanitize_callback' => function ($in) {
@@ -163,18 +163,18 @@ final class YL_Captcha {
     }
     public function page(): void {
         $o = $this->opt; ?>
-        <div class="wrap"><h1>YL Captcha</h1>
-        <p><?php esc_html_e('A proof-of-work captcha: the visitor\'s browser solves a small puzzle in the background, bots have to spend CPU time for every submission. No external service, no cookies, no personal data leaves your server.', 'yl-captcha'); ?></p>
+        <div class="wrap"><h1>YL Web Dev Proof-of-Work Captcha</h1>
+        <p><?php esc_html_e('A proof-of-work captcha: the visitor\'s browser solves a small puzzle in the background, bots have to spend CPU time for every submission. No external service, no cookies, no personal data leaves your server.', 'yl-web-dev-pow-captcha'); ?></p>
         <form method="post" action="options.php"><?php settings_fields('yl_captcha'); ?>
         <table class="form-table" role="presentation">
-          <tr><th scope="row"><?php esc_html_e('Protect', 'yl-captcha'); ?></th><td>
-            <?php foreach (['comments' => __('Comment form', 'yl-captcha'), 'register' => __('Registration form', 'yl-captcha'), 'lostpassword' => __('Lost password form', 'yl-captcha'), 'login' => __('Login form (adds ~1 s to every login)', 'yl-captcha'), 'cf7' => __('Contact Form 7', 'yl-captcha')] as $k => $label): ?>
+          <tr><th scope="row"><?php esc_html_e('Protect', 'yl-web-dev-pow-captcha'); ?></th><td>
+            <?php foreach (['comments' => __('Comment form', 'yl-web-dev-pow-captcha'), 'register' => __('Registration form', 'yl-web-dev-pow-captcha'), 'lostpassword' => __('Lost password form', 'yl-web-dev-pow-captcha'), 'login' => __('Login form (adds ~1 s to every login)', 'yl-web-dev-pow-captcha'), 'cf7' => __('Contact Form 7', 'yl-web-dev-pow-captcha')] as $k => $label): ?>
               <label><input type="checkbox" name="<?php echo esc_attr(self::OPTION . "[$k]"); ?>" value="1" <?php checked($o[$k]); ?>> <?php echo esc_html($label); ?></label><br>
             <?php endforeach; ?></td></tr>
-          <tr><th scope="row"><label for="ylc_diff"><?php esc_html_e('Difficulty', 'yl-captcha'); ?></label></th><td>
+          <tr><th scope="row"><label for="ylc_diff"><?php esc_html_e('Difficulty', 'yl-web-dev-pow-captcha'); ?></label></th><td>
             <input type="number" id="ylc_diff" name="<?php echo esc_attr(self::OPTION . '[difficulty]'); ?>" value="<?php echo (int) $o['difficulty']; ?>" min="5000" max="500000" step="5000">
-            <p class="description"><?php esc_html_e('Maximum number the browser has to search. 50,000 takes about 0.2–1 s on a phone. Raise it if spam still gets through.', 'yl-captcha'); ?></p></td></tr>
-          <tr><th scope="row"><?php esc_html_e('Other forms', 'yl-captcha'); ?></th><td><code>[yl_captcha]</code> <?php esc_html_e('inside any form, then verify with', 'yl-captcha'); ?> <code>YL_Captcha::instance()->verify($_POST)</code></td></tr>
+            <p class="description"><?php esc_html_e('Maximum number the browser has to search. 50,000 takes about 0.2–1 s on a phone. Raise it if spam still gets through.', 'yl-web-dev-pow-captcha'); ?></p></td></tr>
+          <tr><th scope="row"><?php esc_html_e('Other forms', 'yl-web-dev-pow-captcha'); ?></th><td><code>[yl_captcha]</code> <?php esc_html_e('inside any form, then verify with', 'yl-web-dev-pow-captcha'); ?> <code>YL_Captcha::instance()->verify($_POST)</code></td></tr>
         </table><?php submit_button(); ?></form></div><?php
     }
 }

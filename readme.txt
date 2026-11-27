@@ -1,4 +1,4 @@
-=== YL Captcha ===
+=== YL Web Dev Proof-of-Work Captcha ===
 Contributors: intranic
 Tags: captcha, spam, comments, gdpr, privacy, contact form 7
 Requires at least: 6.0
@@ -12,7 +12,7 @@ Self-hosted proof-of-work captcha. No puzzles for humans, no external service, n
 
 == Description ==
 
-YL Captcha stops form spam without asking your visitors to click traffic lights. The browser solves a small cryptographic puzzle in the background (proof of work, the same idea as ALTCHA or Friendly Captcha), which takes a human visitor a fraction of a second and makes mass submissions expensive for bots.
+YL Web Dev Proof-of-Work Captcha stops form spam without asking your visitors to click traffic lights. The browser solves a small cryptographic puzzle in the background (proof of work, the same idea as ALTCHA or Friendly Captcha), which takes a human visitor a fraction of a second and makes mass submissions expensive for bots.
 
 * **No external requests.** Everything runs on your own server. Nothing is loaded from Google, Cloudflare or anyone else, so there is nothing to add to your privacy policy and no consent banner needed.
 * **No cookies, no fingerprinting, no IP storage.**
@@ -23,9 +23,9 @@ YL Captcha stops form spam without asking your visitors to click traffic lights.
 
 == Installation ==
 
-1. Upload the `yl-captcha` folder to `/wp-content/plugins/` or install the ZIP via Plugins → Add New.
+1. Upload the `yl-web-dev-pow-captcha` folder to `/wp-content/plugins/` or install the ZIP via Plugins → Add New.
 2. Activate the plugin. A secret key is generated automatically.
-3. Settings → YL Captcha: choose which forms to protect. Comments, registration, lost password and Contact Form 7 are on by default.
+3. Settings → PoW Captcha: choose which forms to protect. Comments, registration, lost password and Contact Form 7 are on by default.
 
 == Frequently Asked Questions ==
 
