@@ -151,7 +151,7 @@ final class YL_Captcha {
     /* ---------- Settings ---------- */
 
     public function menu(): void {
-        add_options_page('YL Web Dev Proof-of-Work Captcha', 'PoW Captcha', 'manage_options', 'itc-simple-proof-of-work-captcha', [$this, 'page']);
+        add_options_page('ITC Simple Proof of Work Captcha', 'PoW Captcha', 'manage_options', 'itc-simple-proof-of-work-captcha', [$this, 'page']);
     }
     public function settings(): void {
         register_setting('yl_captcha', self::OPTION, ['sanitize_callback' => function ($in) {
