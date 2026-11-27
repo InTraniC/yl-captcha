@@ -1,6 +1,6 @@
 === YL Web Dev Proof-of-Work Captcha ===
 Contributors: intranic
-Tags: captcha, spam, comments, gdpr, privacy, contact form 7
+Tags: captcha, spam, antispam, gdpr, privacy
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
