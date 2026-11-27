@@ -1,4 +1,4 @@
-# YL Web Dev Proof-of-Work Captcha – self-hosted proof-of-work captcha for WordPress
+# ITC Simple Proof of Work Captcha – self-hosted proof-of-work captcha for WordPress
 
 Stops form spam without puzzles, without Google, without Cloudflare and without cookies. The visitor's browser solves a small SHA-256 challenge in the background (proof of work, like [ALTCHA](https://altcha.org) or Friendly Captcha); humans never notice, bots have to burn CPU time for every submission.
 
