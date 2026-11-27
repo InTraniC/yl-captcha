@@ -1,4 +1,4 @@
-=== ITC Simple Proof of Work Captcha ===
+=== InTraniC Proof of Work Captcha ===
 Contributors: intranic
 Tags: captcha, spam, antispam, gdpr, privacy
 Requires at least: 6.0
@@ -12,7 +12,7 @@ Self-hosted proof-of-work captcha. No puzzles for humans, no external service, n
 
 == Description ==
 
-ITC Simple Proof of Work Captcha stops form spam without asking your visitors to click traffic lights. The browser solves a small cryptographic puzzle in the background (proof of work, the same idea as ALTCHA or Friendly Captcha), which takes a human visitor a fraction of a second and makes mass submissions expensive for bots.
+InTraniC Proof of Work Captcha stops form spam without asking your visitors to click traffic lights. The browser solves a small cryptographic puzzle in the background (proof of work, the same idea as ALTCHA or Friendly Captcha), which takes a human visitor a fraction of a second and makes mass submissions expensive for bots.
 
 * **No external requests.** Everything runs on your own server. Nothing is loaded from Google, Cloudflare or anyone else, so there is nothing to add to your privacy policy and no consent banner needed.
 * **No cookies, no fingerprinting, no IP storage.**
@@ -23,7 +23,7 @@ ITC Simple Proof of Work Captcha stops form spam without asking your visitors to
 
 == Installation ==
 
-1. Upload the `itc-simple-proof-of-work-captcha` folder to `/wp-content/plugins/` or install the ZIP via Plugins → Add New.
+1. Upload the `intranic-proof-of-work-captcha` folder to `/wp-content/plugins/` or install the ZIP via Plugins → Add New.
 2. Activate the plugin. A secret key is generated automatically.
 3. Settings → PoW Captcha: choose which forms to protect. Comments, registration, lost password and Contact Form 7 are on by default.
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       ITC Simple Proof of Work Captcha
+ * Plugin Name:       InTraniC Proof of Work Captcha
  * Plugin URI:        https://github.com/InTraniC/yl-captcha
  * Description:       Self-hosted proof-of-work captcha for comments, registration, login and Contact Form 7. No external service, no cookies, no tracking, GDPR-friendly.
  * Version:           1.0.0
@@ -10,7 +10,7 @@
  * Author URI:        https://yl-web.dev
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       itc-simple-proof-of-work-captcha
+ * Text Domain:       intranic-proof-of-work-captcha
  */
 
 declare(strict_types=1);
@@ -111,7 +111,7 @@ final class YL_Captcha {
     public function widget(): string {
         return '<div class="yl-captcha" data-endpoint="' . esc_url(rest_url(self::NS . '/challenge')) . '" aria-live="polite">'
              . '<input type="hidden" name="ylc_salt"><input type="hidden" name="ylc_number"><input type="hidden" name="ylc_challenge"><input type="hidden" name="ylc_signature">'
-             . '<span class="yl-captcha__status">' . esc_html__('Checking that you are not a bot …', 'itc-simple-proof-of-work-captcha') . '</span></div>';
+             . '<span class="yl-captcha__status">' . esc_html__('Checking that you are not a bot …', 'intranic-proof-of-work-captcha') . '</span></div>';
     }
     public function print_widget(): void { echo wp_kses($this->widget(), ['div' => ['class' => [], 'data-endpoint' => [], 'aria-live' => []], 'input' => ['type' => [], 'name' => []], 'span' => ['class' => []]]); }
 
@@ -119,9 +119,9 @@ final class YL_Captcha {
         wp_enqueue_script('yl-captcha', plugins_url('assets/yl-captcha.js', __FILE__), [], self::VERSION, ['in_footer' => true, 'strategy' => 'defer']);
         wp_enqueue_style('yl-captcha', plugins_url('assets/yl-captcha.css', __FILE__), [], self::VERSION);
         wp_localize_script('yl-captcha', 'ylCaptchaI18n', [
-            'solving' => __('Checking that you are not a bot …', 'itc-simple-proof-of-work-captcha'),
-            'ok'      => __('Verified. You can submit the form.', 'itc-simple-proof-of-work-captcha'),
-            'error'   => __('Verification failed. Please reload the page.', 'itc-simple-proof-of-work-captcha'),
+            'solving' => __('Checking that you are not a bot …', 'intranic-proof-of-work-captcha'),
+            'ok'      => __('Verified. You can submit the form.', 'intranic-proof-of-work-captcha'),
+            'error'   => __('Verification failed. Please reload the page.', 'intranic-proof-of-work-captcha'),
         ]);
     }
 
@@ -129,29 +129,29 @@ final class YL_Captcha {
 
     public function check_comment(array $data): array {
         if (!current_user_can('moderate_comments') && !$this->verify()) {
-            wp_die(esc_html__('Captcha verification failed. Please go back and try again.', 'itc-simple-proof-of-work-captcha'), esc_html__('Comment blocked', 'itc-simple-proof-of-work-captcha'), ['response' => 403, 'back_link' => true]);
+            wp_die(esc_html__('Captcha verification failed. Please go back and try again.', 'intranic-proof-of-work-captcha'), esc_html__('Comment blocked', 'intranic-proof-of-work-captcha'), ['response' => 403, 'back_link' => true]);
         }
         return $data;
     }
     public function check_register(WP_Error $errors): WP_Error {
-        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'itc-simple-proof-of-work-captcha'));
+        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
         return $errors;
     }
     public function check_login($user, string $username, string $password) {
         $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash((string) $_SERVER['REQUEST_METHOD'])) : '';
         if ($method !== 'POST' || $username === '') return $user; // only real submissions
         if (defined('XMLRPC_REQUEST') || defined('REST_REQUEST') || (defined('DOING_AJAX') && DOING_AJAX)) return $user;
-        if (!$this->verify()) return new WP_Error('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'itc-simple-proof-of-work-captcha'));
+        if (!$this->verify()) return new WP_Error('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
         return $user;
     }
     public function check_lostpassword(WP_Error $errors): void {
-        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'itc-simple-proof-of-work-captcha'));
+        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
     }
 
     /* ---------- Settings ---------- */
 
     public function menu(): void {
-        add_options_page('ITC Simple Proof of Work Captcha', 'PoW Captcha', 'manage_options', 'itc-simple-proof-of-work-captcha', [$this, 'page']);
+        add_options_page('InTraniC Proof of Work Captcha', 'PoW Captcha', 'manage_options', 'intranic-proof-of-work-captcha', [$this, 'page']);
     }
     public function settings(): void {
         register_setting('yl_captcha', self::OPTION, ['sanitize_callback' => function ($in) {
@@ -163,18 +163,18 @@ final class YL_Captcha {
     }
     public function page(): void {
         $o = $this->opt; ?>
-        <div class="wrap"><h1>ITC Simple Proof of Work Captcha</h1>
-        <p><?php esc_html_e('A proof-of-work captcha: the visitor\'s browser solves a small puzzle in the background, bots have to spend CPU time for every submission. No external service, no cookies, no personal data leaves your server.', 'itc-simple-proof-of-work-captcha'); ?></p>
+        <div class="wrap"><h1>InTraniC Proof of Work Captcha</h1>
+        <p><?php esc_html_e('A proof-of-work captcha: the visitor\'s browser solves a small puzzle in the background, bots have to spend CPU time for every submission. No external service, no cookies, no personal data leaves your server.', 'intranic-proof-of-work-captcha'); ?></p>
         <form method="post" action="options.php"><?php settings_fields('yl_captcha'); ?>
         <table class="form-table" role="presentation">
-          <tr><th scope="row"><?php esc_html_e('Protect', 'itc-simple-proof-of-work-captcha'); ?></th><td>
-            <?php foreach (['comments' => __('Comment form', 'itc-simple-proof-of-work-captcha'), 'register' => __('Registration form', 'itc-simple-proof-of-work-captcha'), 'lostpassword' => __('Lost password form', 'itc-simple-proof-of-work-captcha'), 'login' => __('Login form (adds ~1 s to every login)', 'itc-simple-proof-of-work-captcha'), 'cf7' => __('Contact Form 7', 'itc-simple-proof-of-work-captcha')] as $k => $label): ?>
+          <tr><th scope="row"><?php esc_html_e('Protect', 'intranic-proof-of-work-captcha'); ?></th><td>
+            <?php foreach (['comments' => __('Comment form', 'intranic-proof-of-work-captcha'), 'register' => __('Registration form', 'intranic-proof-of-work-captcha'), 'lostpassword' => __('Lost password form', 'intranic-proof-of-work-captcha'), 'login' => __('Login form (adds ~1 s to every login)', 'intranic-proof-of-work-captcha'), 'cf7' => __('Contact Form 7', 'intranic-proof-of-work-captcha')] as $k => $label): ?>
               <label><input type="checkbox" name="<?php echo esc_attr(self::OPTION . "[$k]"); ?>" value="1" <?php checked($o[$k]); ?>> <?php echo esc_html($label); ?></label><br>
             <?php endforeach; ?></td></tr>
-          <tr><th scope="row"><label for="ylc_diff"><?php esc_html_e('Difficulty', 'itc-simple-proof-of-work-captcha'); ?></label></th><td>
+          <tr><th scope="row"><label for="ylc_diff"><?php esc_html_e('Difficulty', 'intranic-proof-of-work-captcha'); ?></label></th><td>
             <input type="number" id="ylc_diff" name="<?php echo esc_attr(self::OPTION . '[difficulty]'); ?>" value="<?php echo (int) $o['difficulty']; ?>" min="5000" max="500000" step="5000">
-            <p class="description"><?php esc_html_e('Maximum number the browser has to search. 50,000 takes about 0.2–1 s on a phone. Raise it if spam still gets through.', 'itc-simple-proof-of-work-captcha'); ?></p></td></tr>
-          <tr><th scope="row"><?php esc_html_e('Other forms', 'itc-simple-proof-of-work-captcha'); ?></th><td><code>[yl_captcha]</code> <?php esc_html_e('inside any form, then verify with', 'itc-simple-proof-of-work-captcha'); ?> <code>YL_Captcha::instance()->verify($_POST)</code></td></tr>
+            <p class="description"><?php esc_html_e('Maximum number the browser has to search. 50,000 takes about 0.2–1 s on a phone. Raise it if spam still gets through.', 'intranic-proof-of-work-captcha'); ?></p></td></tr>
+          <tr><th scope="row"><?php esc_html_e('Other forms', 'intranic-proof-of-work-captcha'); ?></th><td><code>[yl_captcha]</code> <?php esc_html_e('inside any form, then verify with', 'intranic-proof-of-work-captcha'); ?> <code>YL_Captcha::instance()->verify($_POST)</code></td></tr>
         </table><?php submit_button(); ?></form></div><?php
     }
 }
