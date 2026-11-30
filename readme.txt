@@ -16,7 +16,7 @@ InTraniC Proof of Work Captcha stops form spam without asking your visitors to c
 
 * **No external requests.** Everything runs on your own server. Nothing is loaded from Google, Cloudflare or anyone else, so there is nothing to add to your privacy policy and no consent banner needed.
 * **No cookies, no fingerprinting, no IP storage.**
-* **Protects** the comment form, registration, lost-password and (optionally) login form, plus Contact Form 7. Any other form via the `[yl_captcha]` shortcode and one PHP call.
+* **Protects** the comment form, registration, lost-password and (optionally) login form, plus Contact Form 7. Any other form via the `[intrpow_captcha]` shortcode and one PHP call.
 * **Replay-safe.** Every solved challenge can be used exactly once and expires after 15 minutes.
 * **Accessible.** No visual or audio task. Works with screen readers; status is announced via `aria-live`.
 * **Tiny.** One PHP file, 2 KB of JavaScript, no dependencies.
@@ -33,7 +33,7 @@ InTraniC Proof of Work Captcha stops form spam without asking your visitors to c
 No. A short status line shows "Checking …" and then "Verified". Submitting before the check finishes simply waits for it.
 
 = How do I protect my own form? =
-Put `[yl_captcha]` (or `echo YL_Captcha::instance()->widget();`) inside the form and check `YL_Captcha::instance()->verify($_POST)` on the server before you process the submission.
+Put `[intrpow_captcha]` (or `echo Intrpow_Captcha::instance()->widget();`) inside the form and check `Intrpow_Captcha::instance()->verify($_POST)` on the server before you process the submission.
 
 = Is it GDPR compliant? =
 The plugin makes no external requests and stores no personal data. The only thing kept is a short-lived transient of the solved challenge hash, which contains no visitor information.

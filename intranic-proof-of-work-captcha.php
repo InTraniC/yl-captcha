@@ -17,25 +17,28 @@ declare(strict_types=1);
 
 if (!defined('ABSPATH')) exit;
 
-final class YL_Captcha {
+final class Intrpow_Captcha {
     const VERSION  = '1.0.0';
-    const OPTION   = 'yl_captcha';
+    const OPTION   = 'intrpow_captcha';
     const TTL      = 900;   // challenge valid for 15 minutes
-    const NS       = 'yl-captcha/v1';
+    const NS       = 'intrpow/v1';
 
-    private static ?YL_Captcha $instance = null;
+    private static ?Intrpow_Captcha $instance = null;
     private array $opt;
 
     public static function instance(): self { return self::$instance ??= new self(); }
 
     private function __construct() {
         $this->opt = wp_parse_args((array) get_option(self::OPTION, []), self::defaults());
+        if ($this->opt['secret'] === '') { // z. B. nach Netzwerk-Aktivierung in Multisite: Schlüssel je Site beim ersten Laden erzeugen
+            $this->opt['secret'] = bin2hex(random_bytes(32)); update_option(self::OPTION, $this->opt);
+        }
         add_action('rest_api_init', [$this, 'rest']);
         add_action('wp_enqueue_scripts', [$this, 'assets']);
         add_action('login_enqueue_scripts', [$this, 'assets']);
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_init', [$this, 'settings']);
-        add_shortcode('yl_captcha', fn() => $this->widget());
+        add_shortcode('intrpow_captcha', fn() => $this->widget());
 
         if ($this->opt['comments']) {
             add_action('comment_form_after_fields', [$this, 'print_widget']);
@@ -76,6 +79,10 @@ final class YL_Captcha {
     }
 
     public function challenge(): WP_REST_Response {
+        if (random_int(1, 25) === 1) { // abgelaufene Einmal-Marker gelegentlich entfernen
+            global $wpdb;
+            $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value < %s", $wpdb->esc_like('intrpow_used_') . '%', (string) (time() - self::TTL))); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        }
         $expires   = time() + self::TTL;
         $salt      = bin2hex(random_bytes(12)) . '.' . $expires;
         $max       = (int) $this->opt['difficulty'];
@@ -94,31 +101,32 @@ final class YL_Captcha {
         // (a nonce would break caching of the form page and is not needed for a single-use token).
         // phpcs:disable WordPress.Security.NonceVerification.Missing
         $f = static fn(string $k): string => isset($post[$k]) ? sanitize_text_field(wp_unslash((string) $post[$k])) : '';
-        $salt = $f('ylc_salt'); $num = $f('ylc_number'); $chal = $f('ylc_challenge'); $sig = $f('ylc_signature');
+        $salt = $f('intrpow_salt'); $num = $f('intrpow_number'); $chal = $f('intrpow_challenge'); $sig = $f('intrpow_signature');
         // phpcs:enable
         $exp  = (int) (explode('.', $salt)[1] ?? 0);
         if ($salt === '' || !ctype_digit($num) || $exp < time()) return false;
         if (!hash_equals(hash_hmac('sha256', $chal, $this->opt['secret']), $sig)) return false;
         if (!hash_equals($chal, hash('sha256', $salt . $num))) return false;
-        $key = 'ylc_' . substr($chal, 0, 40);
-        if (get_transient($key)) return false;                 // already used
-        set_transient($key, 1, self::TTL);
+        // Jede gelöste Challenge nur einmal: add_option() ist dank UNIQUE-Index auf option_name atomar,
+        // gleichzeitige Requests mit derselben Lösung scheitern bis auf den ersten.
+        $key = 'intrpow_used_' . substr($chal, 0, 40);
+        if (!add_option($key, (string) time(), '', false)) return false;
         return true;
     }
 
     /* ---------- Widget ---------- */
 
     public function widget(): string {
-        return '<div class="yl-captcha" data-endpoint="' . esc_url(rest_url(self::NS . '/challenge')) . '" aria-live="polite">'
-             . '<input type="hidden" name="ylc_salt"><input type="hidden" name="ylc_number"><input type="hidden" name="ylc_challenge"><input type="hidden" name="ylc_signature">'
-             . '<span class="yl-captcha__status">' . esc_html__('Checking that you are not a bot …', 'intranic-proof-of-work-captcha') . '</span></div>';
+        return '<div class="intrpow-captcha" data-endpoint="' . esc_url(rest_url(self::NS . '/challenge')) . '" aria-live="polite">'
+             . '<input type="hidden" name="intrpow_salt"><input type="hidden" name="intrpow_number"><input type="hidden" name="intrpow_challenge"><input type="hidden" name="intrpow_signature">'
+             . '<span class="intrpow-captcha__status">' . esc_html__('Checking that you are not a bot …', 'intranic-proof-of-work-captcha') . '</span></div>';
     }
     public function print_widget(): void { echo wp_kses($this->widget(), ['div' => ['class' => [], 'data-endpoint' => [], 'aria-live' => []], 'input' => ['type' => [], 'name' => []], 'span' => ['class' => []]]); }
 
     public function assets(): void {
-        wp_enqueue_script('yl-captcha', plugins_url('assets/yl-captcha.js', __FILE__), [], self::VERSION, ['in_footer' => true, 'strategy' => 'defer']);
-        wp_enqueue_style('yl-captcha', plugins_url('assets/yl-captcha.css', __FILE__), [], self::VERSION);
-        wp_localize_script('yl-captcha', 'ylCaptchaI18n', [
+        wp_enqueue_script('intrpow-captcha', plugins_url('assets/intrpow-captcha.js', __FILE__), [], self::VERSION, ['in_footer' => true, 'strategy' => 'defer']);
+        wp_enqueue_style('intrpow-captcha', plugins_url('assets/intrpow-captcha.css', __FILE__), [], self::VERSION);
+        wp_localize_script('intrpow-captcha', 'intrpowCaptchaI18n', [
             'solving' => __('Checking that you are not a bot …', 'intranic-proof-of-work-captcha'),
             'ok'      => __('Verified. You can submit the form.', 'intranic-proof-of-work-captcha'),
             'error'   => __('Verification failed. Please reload the page.', 'intranic-proof-of-work-captcha'),
@@ -134,18 +142,18 @@ final class YL_Captcha {
         return $data;
     }
     public function check_register(WP_Error $errors): WP_Error {
-        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
+        if (!$this->verify()) $errors->add('intrpow_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
         return $errors;
     }
     public function check_login($user, string $username, string $password) {
         $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash((string) $_SERVER['REQUEST_METHOD'])) : '';
         if ($method !== 'POST' || $username === '') return $user; // only real submissions
         if (defined('XMLRPC_REQUEST') || defined('REST_REQUEST') || (defined('DOING_AJAX') && DOING_AJAX)) return $user;
-        if (!$this->verify()) return new WP_Error('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
+        if (!$this->verify()) return new WP_Error('intrpow_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
         return $user;
     }
     public function check_lostpassword(WP_Error $errors): void {
-        if (!$this->verify()) $errors->add('yl_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
+        if (!$this->verify()) $errors->add('intrpow_captcha', __('<strong>Error:</strong> Captcha verification failed.', 'intranic-proof-of-work-captcha'));
     }
 
     /* ---------- Settings ---------- */
@@ -154,7 +162,7 @@ final class YL_Captcha {
         add_options_page('InTraniC Proof of Work Captcha', 'PoW Captcha', 'manage_options', 'intranic-proof-of-work-captcha', [$this, 'page']);
     }
     public function settings(): void {
-        register_setting('yl_captcha', self::OPTION, ['sanitize_callback' => function ($in) {
+        register_setting('intrpow_captcha', self::OPTION, ['sanitize_callback' => function ($in) {
             $o = $this->opt;
             foreach (['comments', 'register', 'login', 'lostpassword', 'cf7'] as $k) $o[$k] = empty($in[$k]) ? 0 : 1;
             $o['difficulty'] = max(5000, min(500000, (int) ($in['difficulty'] ?? 50000)));
@@ -165,19 +173,19 @@ final class YL_Captcha {
         $o = $this->opt; ?>
         <div class="wrap"><h1>InTraniC Proof of Work Captcha</h1>
         <p><?php esc_html_e('A proof-of-work captcha: the visitor\'s browser solves a small puzzle in the background, bots have to spend CPU time for every submission. No external service, no cookies, no personal data leaves your server.', 'intranic-proof-of-work-captcha'); ?></p>
-        <form method="post" action="options.php"><?php settings_fields('yl_captcha'); ?>
+        <form method="post" action="options.php"><?php settings_fields('intrpow_captcha'); ?>
         <table class="form-table" role="presentation">
           <tr><th scope="row"><?php esc_html_e('Protect', 'intranic-proof-of-work-captcha'); ?></th><td>
             <?php foreach (['comments' => __('Comment form', 'intranic-proof-of-work-captcha'), 'register' => __('Registration form', 'intranic-proof-of-work-captcha'), 'lostpassword' => __('Lost password form', 'intranic-proof-of-work-captcha'), 'login' => __('Login form (adds ~1 s to every login)', 'intranic-proof-of-work-captcha'), 'cf7' => __('Contact Form 7', 'intranic-proof-of-work-captcha')] as $k => $label): ?>
               <label><input type="checkbox" name="<?php echo esc_attr(self::OPTION . "[$k]"); ?>" value="1" <?php checked($o[$k]); ?>> <?php echo esc_html($label); ?></label><br>
             <?php endforeach; ?></td></tr>
-          <tr><th scope="row"><label for="ylc_diff"><?php esc_html_e('Difficulty', 'intranic-proof-of-work-captcha'); ?></label></th><td>
-            <input type="number" id="ylc_diff" name="<?php echo esc_attr(self::OPTION . '[difficulty]'); ?>" value="<?php echo (int) $o['difficulty']; ?>" min="5000" max="500000" step="5000">
+          <tr><th scope="row"><label for="intrpow_diff"><?php esc_html_e('Difficulty', 'intranic-proof-of-work-captcha'); ?></label></th><td>
+            <input type="number" id="intrpow_diff" name="<?php echo esc_attr(self::OPTION . '[difficulty]'); ?>" value="<?php echo (int) $o['difficulty']; ?>" min="5000" max="500000" step="5000">
             <p class="description"><?php esc_html_e('Maximum number the browser has to search. 50,000 takes about 0.2–1 s on a phone. Raise it if spam still gets through.', 'intranic-proof-of-work-captcha'); ?></p></td></tr>
-          <tr><th scope="row"><?php esc_html_e('Other forms', 'intranic-proof-of-work-captcha'); ?></th><td><code>[yl_captcha]</code> <?php esc_html_e('inside any form, then verify with', 'intranic-proof-of-work-captcha'); ?> <code>YL_Captcha::instance()->verify($_POST)</code></td></tr>
+          <tr><th scope="row"><?php esc_html_e('Other forms', 'intranic-proof-of-work-captcha'); ?></th><td><code>[intrpow_captcha]</code> <?php esc_html_e('inside any form, then verify with', 'intranic-proof-of-work-captcha'); ?> <code>Intrpow_Captcha::instance()->verify($_POST)</code></td></tr>
         </table><?php submit_button(); ?></form></div><?php
     }
 }
 
-register_activation_hook(__FILE__, ['YL_Captcha', 'activate']);
-add_action('plugins_loaded', ['YL_Captcha', 'instance']);
+register_activation_hook(__FILE__, ['Intrpow_Captcha', 'activate']);
+add_action('plugins_loaded', ['Intrpow_Captcha', 'instance']);

@@ -1,7 +1,7 @@
 /* YL Captcha – solves the proof-of-work challenge in the browser. No cookies, no third parties. */
 (function () {
   'use strict';
-  var I18N = window.ylCaptchaI18n || {};
+  var I18N = window.intrpowCaptchaI18n || {};
   var enc = new TextEncoder();
 
   async function sha256hex(s) {
@@ -20,7 +20,7 @@
   async function arm(box) {
     if (box.dataset.state === 'ok' || box.dataset.state === 'busy') return box.promise;
     box.dataset.state = 'busy';
-    var status = box.querySelector('.yl-captcha__status');
+    var status = box.querySelector('.intrpow-captcha__status');
     status.textContent = I18N.solving || 'Checking …';
     box.promise = (async function () {
       try {
@@ -28,10 +28,10 @@
         var c = await res.json();
         var n = await solve(c);
         if (n === null) throw new Error('unsolved');
-        box.querySelector('[name=ylc_salt]').value = c.salt;
-        box.querySelector('[name=ylc_number]').value = n;
-        box.querySelector('[name=ylc_challenge]').value = c.challenge;
-        box.querySelector('[name=ylc_signature]').value = c.signature;
+        box.querySelector('[name=intrpow_salt]').value = c.salt;
+        box.querySelector('[name=intrpow_number]').value = n;
+        box.querySelector('[name=intrpow_challenge]').value = c.challenge;
+        box.querySelector('[name=intrpow_signature]').value = c.signature;
         box.dataset.state = 'ok';
         box.expires = parseInt(c.salt.split('.')[1], 10) * 1000;
         status.textContent = I18N.ok || 'Verified.';
@@ -47,7 +47,7 @@
 
   function init() {
     if (!window.crypto || !crypto.subtle) return; // very old browsers: server rejects, nothing we can do
-    document.querySelectorAll('.yl-captcha').forEach(function (box) {
+    document.querySelectorAll('.intrpow-captcha').forEach(function (box) {
       var form = box.closest('form');
       arm(box);
       if (!form) return;
